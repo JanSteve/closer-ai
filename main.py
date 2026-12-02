@@ -523,8 +523,15 @@ async def process_turn(request: Request):
             if _app_tts_engine:
                 try:
                     indic_voice = "ta-IN-PallaviNeural" if inferred_mode == "tamil" else "hi-IN-SwaraNeural"
+                    default_indic_rate = "+7%" if inferred_mode == "tamil" else "+6%"
+                    indic_rate = rate if rate and rate != "+2%" else default_indic_rate
+                    indic_pitch = pitch if pitch and pitch != "+1Hz" else "+2Hz"
                     audio_bytes, _ = _app_tts_engine.synthesize_sync(
-                        spoken_reply, voice=indic_voice, rate=rate or "+0%", pitch=pitch or "+0Hz"
+                        spoken_reply,
+                        voice=indic_voice,
+                        rate=indic_rate,
+                        pitch=indic_pitch,
+                        style=voice_style,
                     )
                     if audio_bytes:
                         audio_b64 = base64.b64encode(audio_bytes).decode("utf-8")
@@ -541,11 +548,13 @@ async def process_turn(request: Request):
                 actual_voice = "en-IN-NeerjaExpressiveNeural"
             elif "prabhat" in v_lower:
                 actual_voice = "en-IN-PrabhatNeural"
+            elif "aria" in v_lower or "ava" in v_lower or "-" not in voice:
+                actual_voice = "en-US-AvaMultilingualNeural"
             else:
-                actual_voice = voice if "-" in voice else "en-IN-NeerjaExpressiveNeural"
+                actual_voice = voice
             spoken_en = reply.replace("...", ",").replace("—", ",")
-            rate = rate or "+1%"
-            pitch = pitch or "+0Hz"
+            rate = rate if rate and rate != "+2%" else "+5%"
+            pitch = pitch or "+1Hz"
 
             # Prefer local ElevenLabs-grade Kokoro-82M 3-Way SOTA Blend when ONNX weights are available
             if NeuralVoiceEngine and KOKORO_MODEL_PATH and KOKORO_MODEL_PATH.exists() and not os.getenv("VERCEL"):
@@ -553,7 +562,7 @@ async def process_turn(request: Request):
                     import tempfile as _tmp
                     kokoro_eng = NeuralVoiceEngine(default_agent="english")
                     rate_delta = float(str(rate).replace("%", "")) / 100.0 if "%" in str(rate) else 0.0
-                    kokoro_speed = max(0.88, min(1.10, 0.98 + rate_delta))
+                    kokoro_speed = max(0.94, min(1.14, 1.04 + rate_delta))
                     with _tmp.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
                         tmp_wav = tf.name
                     await kokoro_eng.synthesize_to_file(
@@ -574,7 +583,9 @@ async def process_turn(request: Request):
 
             if not audio_b64 and _app_tts_engine:
                 try:
-                    audio_bytes, _ = _app_tts_engine.synthesize_sync(spoken_en, voice=actual_voice, rate=rate, pitch=pitch)
+                    audio_bytes, _ = _app_tts_engine.synthesize_sync(
+                        spoken_en, voice=actual_voice, rate=rate, pitch=pitch, style=voice_style
+                    )
                     if audio_bytes:
                         audio_b64 = base64.b64encode(audio_bytes).decode("utf-8")
                         audio_fmt = "wav" if audio_bytes[:4] == b"RIFF" else "mp3"

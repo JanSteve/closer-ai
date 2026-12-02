@@ -207,7 +207,7 @@ def normalize_speech_text(text: str) -> str:
 
     # 7. Cognitive Pause / Break Normalization
     clean = re.sub(r"\[(?:pause|cognitive_pause|break)(?::\s*\d+m?s)?\]", "... ", clean, flags=re.IGNORECASE)
-    clean = re.sub(r"<break\s+[^>]*\/?>", "... ", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"<break\s+[^>]*\/?>", ", ", clean, flags=re.IGNORECASE)
 
     # 8. Smooth Connected Conversational Flow (no robotic '...' gaps)
     clean = re.sub(
@@ -228,19 +228,19 @@ def normalize_speech_text(text: str) -> str:
         flags=re.IGNORECASE,
     )
 
-    # 9. Indian English & Tamil Courtesy Markers
-    clean = re.sub(r"^(Namaste\s+(?:sir|ma'?am|ji)?)\b(?:\.{2,}|[,!.]*)\s*", r"\1... ", clean, flags=re.IGNORECASE)
-    clean = re.sub(r"^(Haanji\s+bilkul|Haanji|Haan\s+ji|Bilkul|Definitely\s+(?:sir|ma'?am)?)\b(?:\.{2,}|[,!.]*)\s*", r"\1... ", clean, flags=re.IGNORECASE)
-    clean = re.sub(r"^(வணக்கம்|சரிங்க|புரியுதுங்க|நிச்சயமாக|கவலைப்படாதீங்க)(?:\.{2,}|[,!.?]*)\s*", r"\1... ", clean)
+    # 9. Indian English & Tamil Courtesy Markers (smooth connected comma, zero artificial gap)
+    clean = re.sub(r"^(Namaste\s+(?:sir|ma'?am|ji)?)\b(?:\.{2,}|[,!.]*)\s*", r"\1, ", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"^(Haanji\s+bilkul|Haanji|Haan\s+ji|Bilkul|Definitely\s+(?:sir|ma'?am)?)\b(?:\.{2,}|[,!.]*)\s*", r"\1, ", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"^(வணக்கம்|சரிங்க|புரியுதுங்க|நிச்சயமாக|கவலைப்படாதீங்க)(?:\.{2,}|[,!.?]*)\s*", r"\1, ", clean)
 
-    # 10. Native Hindi Courtesy Markers
-    clean = re.sub(r"^(नमस्ते|नमस्कार|प्रणाम)(?:\s*जी)?(?:\.{2,}|[,!.।?]*)\s*", r"\1 जी... ", clean)
-    clean = re.sub(r"^(जी\s+हाँ\s+बिल्कुल|जी\s+हाँ|जी\s+बिल्कुल|हाँ\s+जी|हाँजी|बिल्कुल|अच्छा)(?:\.{2,}|[,!.।?]*)\s*", r"\1... ", clean)
-    clean = re.sub(r"^(?:कृपया\s+)?(माफ़ी\s+चाहते\s+हैं|माफ़ी\s+चाहती\s+हूँ|क्षमा\s+करें)(?:\.{2,}|[,!.।?]*)\s*", r"\1... ", clean)
-    clean = re.sub(r"^(बहुत\s+बढ़िया|शानदार|ज़रूर)(?:\.{2,}|[,!.।?]*)\s*", r"\1... ", clean)
+    # 10. Native Hindi Courtesy Markers (smooth connected comma, zero artificial gap)
+    clean = re.sub(r"^(नमस्ते|नमस्कार|प्रणाम)(?:\s*जी)?(?:\.{2,}|[,!.।?]*)\s*", r"\1 जी, ", clean)
+    clean = re.sub(r"^(जी\s+हाँ\s+बिल्कुल|जी\s+हाँ|जी\s+बिल्कुल|हाँ\s+जी|हाँजी|बिल्कुल|अच्छा)(?:\.{2,}|[,!.।?]*)\s*", r"\1, ", clean)
+    clean = re.sub(r"^(?:कृपया\s+)?(माफ़ी\s+चाहते\s*हैं|माफ़ी\s+चाहती\s*हूँ|क्षमा\s+करें)(?:\.{2,}|[,!.।?]*)\s*", r"\1, ", clean)
+    clean = re.sub(r"^(बहुत\s+बढ़िया|शानदार|ज़रूर)(?:\.{2,}|[,!.।?]*)\s*", r"\1, ", clean)
 
-    clean = re.sub(r"\s*--\s*", " — ", clean)
-    clean = re.sub(r"\.{3,}", "...", clean)
+    clean = re.sub(r"\s*--\s*", ", ", clean)
+    clean = re.sub(r"\.{3,}", ", ", clean)
     clean = re.sub(r"\s{2,}", " ", clean)
     return clean.strip()
 

@@ -37,7 +37,7 @@ VOICE_PROFILES: Dict[str, Dict[str, Union[str, float]]] = {
         "voice_id": "blend_signature_v2",
         "language": "English (Female Closer)",
         "label": "Signature CLOSER AI (English Female Closer)",
-        "speed": 0.95,
+        "speed": 1.04,
     },
     # 2. Tamil Female Closer (Tanglish Sweet Telecaller)
     "tamil": {
@@ -45,8 +45,8 @@ VOICE_PROFILES: Dict[str, Dict[str, Union[str, float]]] = {
         "voice_id": "ta-IN-PallaviNeural",
         "language": "Tamil (Female Closer)",
         "label": "பல்லவி (Pallavi — Sweet Tanglish Female Closer)",
-        "rate": "-3%",
-        "pitch": "+1Hz",
+        "rate": "+7%",
+        "pitch": "+2Hz",
     },
     # 3. Hindi Female Closer (Hinglish Sweet Telecaller)
     "hindi": {
@@ -54,8 +54,8 @@ VOICE_PROFILES: Dict[str, Dict[str, Union[str, float]]] = {
         "voice_id": "hi-IN-SwaraNeural",
         "language": "Hindi (Female Closer)",
         "label": "स्वाति (Swati — Sweet Hinglish Female Closer)",
-        "rate": "-4%",
-        "pitch": "+1Hz",
+        "rate": "+6%",
+        "pitch": "+2Hz",
     },
 }
 
@@ -120,8 +120,8 @@ class NeuralVoiceEngine:
         text: str,
         output_path: str,
         agent: Optional[str] = None,
-        sentence_pause: float = 0.14,
-        clause_pause: float = 0.04,
+        sentence_pause: float = 0.09,
+        clause_pause: float = 0.015,
         speed_override: Optional[float] = None,
     ) -> str:
         """Synthesizes text to an audio file with automatic Indic phonetic normalization."""
