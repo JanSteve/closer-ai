@@ -531,6 +531,7 @@ async def process_turn(request: Request):
                         voice=indic_voice,
                         rate=indic_rate,
                         pitch=indic_pitch,
+                        provider="auto",
                         style=voice_style,
                     )
                     if audio_bytes:
@@ -584,7 +585,7 @@ async def process_turn(request: Request):
             if not audio_b64 and _app_tts_engine:
                 try:
                     audio_bytes, _ = _app_tts_engine.synthesize_sync(
-                        spoken_en, voice=actual_voice, rate=rate, pitch=pitch, style=voice_style
+                        spoken_en, voice=actual_voice, rate=rate, pitch=pitch, provider="auto", style=voice_style
                     )
                     if audio_bytes:
                         audio_b64 = base64.b64encode(audio_bytes).decode("utf-8")

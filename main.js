@@ -650,13 +650,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (btnReplayAudio) btnReplayAudio.style.display = 'inline-flex';
 
       const mime = audioFormat === 'mp3' ? 'audio/mpeg' : 'audio/wav';
-      demoAudioPlayer.src = `data:${mime};base64,${audioBase64}`;
-      startSpeakingUI();
-
-      demoAudioPlayer.play().catch(() => {
-        speakBrowserTTS(fallbackText, onEndedCallback);
-      });
-
       demoAudioPlayer.onended = () => {
         stopSpeakingUI();
         isAiSpeaking = false;
@@ -669,6 +662,13 @@ document.addEventListener('DOMContentLoaded', () => {
         stopSpeakingUI();
         speakBrowserTTS(fallbackText, onEndedCallback);
       };
+      demoAudioPlayer.src = `data:${mime};base64,${audioBase64}`;
+      demoAudioPlayer.load();
+      startSpeakingUI();
+
+      demoAudioPlayer.play().catch(() => {
+        speakBrowserTTS(fallbackText, onEndedCallback);
+      });
       return;
     }
 
@@ -1302,7 +1302,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (res.ok) {
         const data = await res.json();
         if (data.audio_base64) {
-          playAudioResponse(data.audio_base64, data.reply);
+          playAudioResponse(data.audio_base64, data.reply, undefined, data.audio_format || 'mp3');
           return;
         }
       }
