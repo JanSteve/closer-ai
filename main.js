@@ -1441,6 +1441,26 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
+    // Play pre-rendered studio Kokoro-82M / neural master directly on default 1.0x cadence (0ms lag on Vercel & local)
+    if (item.audio_url && (!studioSelectedRate || studioSelectedRate === '+0%')) {
+      try {
+        isAiSpeaking = true;
+        currentAiSpeechText = item.text;
+        demoAudioPlayer.onended = () => {
+          isAiSpeaking = false;
+          resetStudioUI();
+        };
+        demoAudioPlayer.onerror = () => {
+          isAiSpeaking = false;
+          resetStudioUI();
+        };
+        demoAudioPlayer.src = item.audio_url;
+        demoAudioPlayer.load();
+        await demoAudioPlayer.play();
+        return;
+      } catch {}
+    }
+
     try {
       const res = await fetch('/api/turn', {
         method: 'POST',
